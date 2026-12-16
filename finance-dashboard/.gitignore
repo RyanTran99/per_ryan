@@ -1,0 +1,10 @@
+# Personal financial data: never commit
+data/
+*.xlsx
+*.csv
+*.pkl
+# Build output
+node_modules/
+preview.html
+preview.png
+__pycache__/

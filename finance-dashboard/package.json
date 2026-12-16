@@ -1,0 +1,13 @@
+{
+  "name": "finance-dashboard",
+  "private": true,
+  "description": "Dashboard tài chính gia đình từ Sổ thu chi MISA",
+  "scripts": {
+    "preview": "node tools/build_preview.js data/out preview.html",
+    "check": "node tools/check_preview.js preview.html"
+  },
+  "devDependencies": {
+    "d3": "^7.9.0",
+    "d3-dsv": "^3.0.1"
+  }
+}

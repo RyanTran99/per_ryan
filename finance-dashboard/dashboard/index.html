@@ -1,0 +1,280 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.fr { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.fr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.2; }
+.fr h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.fr p { margin: 0; line-height: 1.5; }
+.fr-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fr-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cds-gap-md); }
+.fr-titles { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.fr-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+.fr-filters label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: inline-flex; align-items: center; gap: 6px; }
+.fr-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.fr-seg button, .fr-reset { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border: 0; background: transparent; color: var(--color-fg-muted); cursor: pointer; }
+.fr-seg button + button { border-left: 1px solid var(--color-border-line); }
+.fr-seg button.is-on { background: var(--color-fg); color: var(--color-bg); }
+.fr-reset { text-decoration: underline; padding: 6px 4px; }
+.fr-lede { font-size: var(--cds-font-size-body); }
+.fr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.fr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.fr-kpi .fr-k-l { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fr-kpi .fr-k-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; white-space: nowrap; }
+.fr-kpi .fr-k-c { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fr-good { color: var(--color-ok); }
+.fr-bad { color: var(--color-bad); }
+.fr b, .fr strong, .fr-num { font-variant-numeric: tabular-nums; }
+.fr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--cds-gap-md); align-items: start; }
+.fr-cardhead { display: flex; flex-direction: column; gap: 2px; }
+.fr-chart { position: relative; min-height: 220px; margin-top: var(--cds-gap-sm); }
+.fr-chart svg { display: block; overflow: visible; }
+.fr-axis-t { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.fr-lab { fill: var(--color-fg); font-size: var(--cds-font-size-caption); }
+.fr-val { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.fr-hrow.is-click { cursor: pointer; }
+.fr-hrow.is-sel .fr-lab { font-weight: 600; }
+.fr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fr-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.fr-sw-line { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+.fr-sw-tick { width: 2px; height: 12px; border-radius: 1px; display: inline-block; }
+.fr-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); min-width: 170px; }
+.fr-tip-h { font-weight: 600; margin-bottom: 4px; }
+.fr-tip-r { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+.fr-tip-r i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.fr-tip-r span { color: var(--cds-text-secondary); flex: 1; }
+.fr-tip-r b { font-variant-numeric: tabular-nums; font-weight: 500; }
+.fr-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+.fr-alloc { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); }
+.fr-alloc > div { border-left: 3px solid var(--color-border-line); padding-left: var(--cds-pad-sm); }
+.fr-a-v { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fr-a-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fr-notes { margin: var(--cds-gap-sm) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+.fr-notes li { padding-left: var(--cds-pad-sm); border-left: 3px solid var(--color-border-line); }
+.fr-notes li.fr-warn { border-left-color: var(--color-warn); }
+.fr-notes li strong { display: block; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.fr-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--color-border-line); margin-bottom: var(--cds-gap-sm); }
+.fr-tabs button { font: inherit; font-size: var(--cds-font-size-caption); padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-fg-muted); cursor: pointer; margin-bottom: -1px; }
+.fr-tabs button.is-on { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.fr-tablewrap { overflow-x: auto; margin-top: var(--cds-gap-sm); }
+.fr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.fr th { text-align: left; color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.fr td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.fr th.fr-num, .fr td.fr-num { text-align: right; white-space: nowrap; }
+.fr tr.fr-total td { font-weight: 600; }
+.fr-strong { font-weight: 600; }
+.fr-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--cds-gap-lg); }
+.fr details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); }
+.fr details ol, .fr details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; line-height: 1.6; font-size: var(--cds-font-size-caption); display: flex; flex-direction: column; gap: 4px; }
+.fr details ul { color: var(--color-fg-muted); }
+@media print { .fr-filters button, .fr-tabs { display: none; } .fr-tabpanel { break-before: page; } }
+</style>
+
+<div class="fr" data-read lang="vi">
+
+  <header class="fr-top" id="tong-quan">
+    <div class="fr-titles">
+      <h1>Tài chính &amp; thu chi gia đình</h1>
+      <p class="fr-sub">Sổ thu chi MISA, xuất 16/12/2026 · 17 ví (đã loại ví “Chi tiêu gia đình”) · đơn vị VND</p>
+    </div>
+    <div class="fr-filters" id="bo-loc">
+      <label>Năm
+        <select class="dash-select fr-year" aria-label="Năm">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+        </select>
+      </label>
+      <div class="fr-seg" role="group" aria-label="Phạm vi ví">
+        <button type="button" data-scope="all" class="is-on" aria-pressed="true">Tất cả ví</button>
+        <button type="button" data-scope="Gia đình" aria-pressed="false">Ví gia đình</button>
+        <button type="button" data-scope="Cá nhân" aria-pressed="false">Ví cá nhân</button>
+      </div>
+      <button type="button" class="fr-reset">Đặt lại</button>
+    </div>
+  </header>
+
+  <p class="fr-lede"><span data-draw="p-scope">—</span>, từ 1/1 đến 16/12/<span data-draw="p-year">—</span>: thu <b data-draw="val" data-source="kpi" data-field="cur" data-where="metric=income">—</b>, chi <b data-draw="val" data-source="kpi" data-field="cur" data-where="metric=expense">—</b>, giữ lại <b data-draw="val" data-source="kpi" data-field="cur" data-where="metric=net">—</b> — tỷ lệ tiết kiệm <b data-draw="val" data-source="kpi" data-field="cur" data-where="metric=rate" data-fmt="pct">—</b>.</p>
+
+  <section class="fr-kpis" id="kpis" aria-label="Chỉ số chính">
+    <div class="fr-card fr-kpi" id="kpi-income" data-embeddable>
+      <div class="fr-k-l">Thu nhập · 1/1–16/12/<span data-draw="p-year">—</span></div>
+      <div class="fr-k-v" data-draw="val" data-source="kpi" data-field="cur" data-where="metric=income">—</div>
+      <div class="fr-k-c"><span data-draw="val" data-source="kpi" data-field="chg" data-where="metric=income" data-fmt="spct" data-good="up">—</span> so với cùng kỳ <span data-draw="p-prev">—</span></div>
+    </div>
+    <div class="fr-card fr-kpi" id="kpi-expense" data-embeddable>
+      <div class="fr-k-l">Chi tiêu · 1/1–16/12/<span data-draw="p-year">—</span></div>
+      <div class="fr-k-v" data-draw="val" data-source="kpi" data-field="cur" data-where="metric=expense">—</div>
+      <div class="fr-k-c"><span data-draw="val" data-source="kpi" data-field="chg" data-where="metric=expense" data-fmt="spct" data-good="down">—</span> so với cùng kỳ <span data-draw="p-prev">—</span></div>
+    </div>
+    <div class="fr-card fr-kpi" id="kpi-net" data-embeddable>
+      <div class="fr-k-l">Tích lũy ròng (thu − chi)</div>
+      <div class="fr-k-v" data-draw="val" data-source="kpi" data-field="cur" data-where="metric=net">—</div>
+      <div class="fr-k-c"><span data-draw="val" data-source="kpi" data-field="chg" data-where="metric=net" data-fmt="spct" data-good="up">—</span> so với cùng kỳ <span data-draw="p-prev">—</span></div>
+    </div>
+    <div class="fr-card fr-kpi" id="kpi-rate" data-embeddable>
+      <div class="fr-k-l">Tỷ lệ tiết kiệm</div>
+      <div class="fr-k-v" data-draw="val" data-source="kpi" data-field="cur" data-where="metric=rate" data-fmt="pct">—</div>
+      <div class="fr-k-c"><span data-draw="val" data-source="kpi" data-field="chg" data-where="metric=rate" data-fmt="pp" data-good="up">—</span> so với cùng kỳ <span data-draw="p-prev">—</span></div>
+    </div>
+    <div class="fr-card fr-kpi" id="kpi-networth" data-embeddable>
+      <div class="fr-k-l">Tổng số dư · <span data-draw="p-end">—</span></div>
+      <div class="fr-k-v" data-draw="val" data-source="nw" data-field="value" data-where="key=end">—</div>
+      <div class="fr-k-c"><span data-draw="val" data-source="nw" data-field="value" data-where="key=chg" data-fmt="svnd" data-good="up">—</span> trong năm <span data-draw="p-year">—</span></div>
+    </div>
+  </section>
+
+  <div class="fr-grid">
+    <div class="fr-card" id="monthly-card" data-embeddable>
+      <div class="fr-cardhead">
+        <h2>Thu và chi theo tháng · <span data-draw="p-year">—</span></h2>
+        <p class="fr-sub">Không tính chuyển ví, cho vay, thu nợ</p>
+      </div>
+      <div class="fr-chart dash-skeleton" data-draw="monthly" data-source="monthly"></div>
+    </div>
+    <div class="fr-card" id="nw-card" data-embeddable>
+      <div class="fr-cardhead">
+        <h2>Tổng số dư cuối mỗi tháng</h2>
+        <p class="fr-sub">Vùng tô: năm đang chọn · chưa trừ dư nợ vay ô tô · vàng theo giá mua</p>
+      </div>
+      <div class="fr-chart dash-skeleton" data-draw="networth" data-source="networth"></div>
+    </div>
+  </div>
+
+  <div class="fr-grid">
+    <div class="fr-card" id="cats-card" data-embeddable>
+      <div class="fr-cardhead">
+        <h2>Chi tiêu theo hạng mục · <span data-draw="p-year">—</span><span data-draw="p-partial"></span></h2>
+        <p class="fr-sub">Vạch đen: năm <span data-draw="p-prev">—</span> · bấm một thanh để xem hạng mục con</p>
+      </div>
+      <div class="fr-chart dash-skeleton" data-draw="cats" data-source="cat_cmp"></div>
+    </div>
+    <div class="fr-card" id="income-card" data-embeddable>
+      <div class="fr-cardhead">
+        <h2>Thu nhập theo nguồn · <span data-draw="p-year">—</span><span data-draw="p-partial"></span></h2>
+        <p class="fr-sub">Vạch đen: năm <span data-draw="p-prev">—</span></p>
+      </div>
+      <div class="fr-chart dash-skeleton" data-draw="incsrc" data-source="inc_cmp"></div>
+    </div>
+  </div>
+
+  <div class="fr-grid">
+    <div class="fr-card" id="wallets-card" data-embeddable>
+      <div class="fr-cardhead">
+        <h2>Số dư hiện tại · 16/12/2026</h2>
+        <p class="fr-sub">Theo phạm vi ví đang chọn; ẩn ví có số dư bằng 0</p>
+      </div>
+      <div class="fr-alloc" data-source="alloc">
+        <div><div class="fr-a-v" data-draw="val" data-source="alloc" data-field="balance" data-where="type=Sổ tiết kiệm">—</div><div class="fr-a-l">Sổ tiết kiệm · <span data-draw="val" data-source="alloc" data-field="share" data-where="type=Sổ tiết kiệm" data-fmt="pct">—</span></div></div>
+        <div><div class="fr-a-v" data-draw="val" data-source="alloc" data-field="balance" data-where="type=Vàng">—</div><div class="fr-a-l">Vàng · <span data-draw="val" data-source="alloc" data-field="share" data-where="type=Vàng" data-fmt="pct">—</span></div></div>
+        <div><div class="fr-a-v" data-draw="val" data-source="alloc" data-field="balance" data-where="type=Quỹ tiết kiệm">—</div><div class="fr-a-l">Quỹ tiết kiệm · <span data-draw="val" data-source="alloc" data-field="share" data-where="type=Quỹ tiết kiệm" data-fmt="pct">—</span></div></div>
+        <div><div class="fr-a-v" data-draw="val" data-source="alloc" data-field="balance" data-where="type=Đầu tư">—</div><div class="fr-a-l">Đầu tư · <span data-draw="val" data-source="alloc" data-field="share" data-where="type=Đầu tư" data-fmt="pct">—</span></div></div>
+        <div><div class="fr-a-v" data-draw="val" data-source="alloc" data-field="balance" data-where="type=Tiền chi tiêu">—</div><div class="fr-a-l">Ví chi tiêu · <span data-draw="val" data-source="alloc" data-field="share" data-where="type=Tiền chi tiêu" data-fmt="pct">—</span></div></div>
+        <div><div class="fr-a-v" data-draw="val" data-source="alloc" data-field="balance" data-where="type=Thẻ tín dụng">—</div><div class="fr-a-l">Dư nợ thẻ · <span data-draw="val" data-source="alloc" data-field="share" data-where="type=Thẻ tín dụng" data-fmt="pct">—</span></div></div>
+      </div>
+      <div class="fr-chart dash-skeleton" data-draw="wallets" data-source="balances"></div>
+    </div>
+    <div class="fr-card" id="watch-card" data-embeddable>
+      <div class="fr-cardhead">
+        <h2>Điểm cần chú ý · 2026</h2>
+        <p class="fr-sub">Tất cả ví, không đổi theo bộ lọc</p>
+      </div>
+      <ul class="fr-notes">
+        <li><strong>Có khoản thu một lần</strong>Trợ cấp thai sản <b data-draw="val" data-source="facts" data-field="value" data-where="key=thaisan">—</b> không lặp lại; lương HEN <b data-draw="val" data-source="facts" data-field="value" data-where="key=hen">—</b> chỉ có từ tháng 7.</li>
+        <li class="fr-warn"><strong>Chi phí cố định mới</strong>Trả góp ô tô <b data-draw="val" data-source="facts" data-field="value" data-where="key=car_inst">—</b>, nuôi xe <b data-draw="val" data-source="facts" data-field="value" data-where="key=car_run">—</b>, con cái <b data-draw="val" data-source="facts" data-field="value" data-where="key=kids">—</b> — tổng <b data-draw="val" data-source="facts" data-field="value" data-where="key=new_costs">—</b>. Ăn uống <b data-draw="val" data-source="facts" data-field="value" data-where="key=food_chg" data-fmt="spct">—</b> so với 2025.</li>
+        <li><strong>Tài sản kém linh hoạt</strong><b data-draw="val" data-source="facts" data-field="value" data-where="key=locked_share" data-fmt="pct">—</b> nằm ở sổ tiết kiệm và vàng; phần rút ngay <b data-draw="val" data-source="facts" data-field="value" data-where="key=liquid">—</b> ≈ <b data-draw="val" data-source="facts" data-field="value" data-where="key=runway_liquid" data-fmt="months">—</b> chi tiêu (bình quân <b data-draw="val" data-source="facts" data-field="value" data-where="key=avg_exp">—</b>/tháng).</li>
+        <li class="fr-warn"><strong>Ví cá nhân gần hòa vốn</strong>Chỉ giữ lại <b data-draw="val" data-source="facts" data-field="value" data-where="key=personal_net">—</b> (<b data-draw="val" data-source="facts" data-field="value" data-where="key=personal_rate" data-fmt="pct">—</b>), trong khi ví gia đình giữ lại <b data-draw="val" data-source="facts" data-field="value" data-where="key=family_rate" data-fmt="pct">—</b> thu nhập.</li>
+        <li class="fr-warn"><strong>Chi “không rõ” tăng</strong>Điều chỉnh số dư (Adjust) <b data-draw="val" data-source="facts" data-field="value" data-where="key=adj26">—</b>, gấp <b data-draw="val" data-source="facts" data-field="value" data-where="key=adj_ratio" data-fmt="x">—</b> năm 2025.</li>
+        <li><strong>Công nợ còn treo</strong><b data-draw="val" data-source="facts" data-field="value" data-where="key=receivable">—</b> chưa thu, lớn nhất là Ba Mẹ Linh <b data-draw="val" data-source="facts" data-field="value" data-where="key=bml">—</b> từ 03/2025.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="fr-card" id="chi-tiet">
+    <div class="fr-tabs" role="tablist" aria-label="Bảng chi tiết">
+      <button type="button" role="tab" data-tab="tab-top" class="is-on" aria-selected="true" tabindex="0">Khoản chi lớn nhất</button>
+      <button type="button" role="tab" data-tab="tab-subs" aria-selected="false" tabindex="-1">Hạng mục con</button>
+      <button type="button" role="tab" data-tab="tab-years" aria-selected="false" tabindex="-1">So sánh các năm</button>
+      <button type="button" role="tab" data-tab="tab-loans" aria-selected="false" tabindex="-1">Cho vay &amp; thu nợ</button>
+    </div>
+
+    <section class="fr-tabpanel" id="tab-top" role="tabpanel" aria-label="Khoản chi lớn nhất">
+      <p class="fr-sub">20 khoản chi lớn nhất năm <span data-draw="p-year">—</span> · <span data-draw="p-scope">—</span></p>
+      <div class="fr-tablewrap">
+        <table data-source="top" data-row-key="year,view,rank">
+          <thead><tr><th data-field="rank" class="fr-num">#</th><th data-field="date">Ngày</th><th data-field="wallet">Ví</th><th data-field="category">Hạng mục</th><th data-field="subcategory">Hạng mục con</th><th data-field="amount" class="fr-num">Số tiền</th><th data-field="note">Diễn giải</th></tr></thead>
+          <tbody data-draw="toptbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fr-tabpanel" id="tab-subs" role="tabpanel" aria-label="Hạng mục con" hidden>
+      <p class="fr-sub" data-draw="subtitle">—</p>
+      <div class="fr-tablewrap">
+        <table data-source="sub" data-row-key="year,scope,category,subcategory">
+          <thead><tr><th data-field="scope">Phạm vi</th><th data-field="category">Hạng mục</th><th data-field="subcategory">Hạng mục con</th><th data-field="expense" class="fr-num">Số tiền</th><th data-field="count" class="fr-num">Số giao dịch</th></tr></thead>
+          <tbody data-draw="subs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fr-tabpanel" id="tab-years" role="tabpanel" aria-label="So sánh các năm" hidden>
+      <p class="fr-sub">Cùng kỳ 1/1–16/12 mỗi năm · <span data-draw="p-scope">—</span> · dòng đậm là năm đang chọn</p>
+      <div class="fr-tablewrap">
+        <table data-source="ytd" data-row-key="period,scope">
+          <thead><tr><th data-field="period">Năm</th><th data-field="scope">Phạm vi</th><th data-field="income" class="fr-num">Thu nhập</th><th data-field="expense" class="fr-num">Chi tiêu</th><th data-field="net" class="fr-num">Còn lại</th><th data-field="rate" class="fr-num">Tỷ lệ tiết kiệm</th></tr></thead>
+          <tbody data-draw="yeartbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fr-tabpanel" id="tab-loans" role="tabpanel" aria-label="Cho vay và thu nợ" hidden>
+      <div class="fr-split">
+        <div>
+          <p class="fr-sub">Khoản còn treo, toàn bộ thời gian · số âm là đã thu nhiều hơn số cho vay</p>
+          <div class="fr-tablewrap">
+            <table data-source="loans" data-row-key="counterparty">
+              <thead><tr><th data-field="counterparty">Đối tượng</th><th data-field="lent" class="fr-num">Đã cho vay</th><th data-field="repaid" class="fr-num">Đã thu</th><th data-field="outstanding" class="fr-num">Còn lại</th><th data-field="last_activity">Lần cuối</th></tr></thead>
+              <tbody data-draw="loantbl"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <p class="fr-sub">Cho vay và thu nợ theo năm · gồm ứng tiền nội bộ</p>
+          <div class="fr-tablewrap">
+            <table data-source="loans_year" data-row-key="year,scope">
+              <thead><tr><th data-field="year">Năm</th><th data-field="scope">Phạm vi</th><th data-field="lent" class="fr-num">Cho vay</th><th data-field="repaid" class="fr-num">Thu nợ</th></tr></thead>
+              <tbody data-draw="loanyear"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <details class="fr-card" id="khuyen-nghi">
+    <summary>Khuyến nghị</summary>
+    <ol>
+      <li><strong>Thêm ví “Nợ vay ô tô”</strong> với số dư âm bằng dư nợ gốc còn lại, để tổng số dư phản ánh đúng tài sản ròng.</li>
+      <li><strong>Lập ngân sách 2027 không tính thai sản</strong>, đặt hạn mức tháng cho Ăn uống, Con cái, Nuôi xe, Mua sắm.</li>
+      <li><strong>Giảm chi “không rõ”:</strong> ghi ngay khi chi hoặc đối soát mỗi tuần.</li>
+      <li><strong>Giữ quỹ dự phòng 6 tháng ở dạng rút được ngay;</strong> chia kỳ hạn sổ tiết kiệm so le.</li>
+      <li><strong>Chốt lịch thu khoản Ba Mẹ Linh</strong> hoặc ghi nhận là khoản biếu nếu không thu.</li>
+      <li><strong>Dọn ví cũ:</strong> Chielinn - Travel âm từ số dư đầu kỳ; Invests chưa cập nhật từ 04/2025.</li>
+    </ol>
+  </details>
+
+  <details class="fr-card" id="ghi-chu">
+    <summary>Cách tính và giả định</summary>
+    <ul>
+      <li>Ví gia đình là các ví bắt đầu bằng “Chielinn”, kèm ví chung cũ “Chielin - Old” (đóng 01/2025). Ví “Chi tiêu gia đình” (tiền bố gửi để chi hộ bố mẹ) được loại khỏi báo cáo. Mọi ví còn lại là ví cá nhân.</li>
+      <li>Thu nhập và chi tiêu không tính chuyển tiền giữa các ví, cho vay, thu nợ, đi vay và trả nợ. Chi bằng thẻ tín dụng tính vào ngày quẹt thẻ.</li>
+      <li>“Chênh lệch chưa ghi (Adjust)” là các lần điều chỉnh số dư giảm, được tính là chi tiêu.</li>
+      <li>Trợ cấp thai sản và lương HEN được tách khỏi “Lương” theo diễn giải giao dịch.</li>
+      <li>Chỉ số chính và bảng “So sánh các năm” dùng cùng kỳ 1/1–16/12 mỗi năm. Biểu đồ hạng mục, nguồn thu và theo tháng dùng cả năm (2026 đến 16/12).</li>
+      <li>Tổng số dư gồm sổ tiết kiệm, vàng (giá mua) và đầu tư (giá trị ghi sổ); chưa trừ khoản vay ô tô, chưa cộng khoản cho vay chưa thu.</li>
+    </ul>
+  </details>
+</div>
+<script src="fr.js"></script>
